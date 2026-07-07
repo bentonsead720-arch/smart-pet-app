@@ -12,6 +12,7 @@ import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanFilter
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
 import android.content.Intent
@@ -223,7 +224,8 @@ class MainActivity : Activity() {
         customCommandEdit = EditText(this).apply {
             hint = "\u8bf7\u8f93\u5165\u6587\u672c\u6307\u4ee4"
             inputType = InputType.TYPE_CLASS_TEXT
-            singleLine = true
+            setSingleLine(true)
+            maxLines = 1
         }
         commandViews += customCommandEdit
         root.addView(customCommandEdit, matchWrap())
@@ -421,7 +423,12 @@ class MainActivity : Activity() {
         val settings = ScanSettings.Builder()
             .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
             .build()
-        scanner.startScan(emptyList<ScanFilter>(), settings, scanCallback)
+        val scanFilters = listOf(
+            ScanFilter.Builder()
+                .setDeviceName(DEVICE_NAME)
+                .build()
+        )
+        scanner.startScan(scanFilters, settings, scanCallback)
 
         mainHandler.postDelayed({
             if (scanning) {
